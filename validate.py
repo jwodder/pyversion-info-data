@@ -1,13 +1,16 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S pipx run
+# /// script
+# requires-python = ">= 3.10"
+# dependencies = ["jsonschema[format] ~= 4.0"]
+# ///
 """Perform various validations and sanity checks on the pyversion databases"""
 
-__python_requires__ = "~= 3.7"
-__requires__ = ["jsonschema[format] ~= 4.0"]
+from __future__ import annotations
 from bisect import bisect_left
+from collections.abc import Iterable
 from datetime import date, datetime
 import json
-from typing import Iterable, List, Tuple
-from jsonschema import draft7_format_checker, validate
+from jsonschema import validate, Draft7Validator
 
 DATA_V0 = "pyversion-info-data.json"
 SCHEMA_V0 = "pyversion-info-data.schema.json"
@@ -16,22 +19,22 @@ SCHEMA_V1 = "pyversion-info-data.v1.schema.json"
 
 
 class VersionTrie:
-    def __init__(self, version_list: Iterable[Tuple[int, int, int]]):
+    def __init__(self, version_list: Iterable[tuple[int, int, int]]):
         self.version_trie = {}
         for x, y, z in version_list:
             self.version_trie.setdefault(x, {}).setdefault(y, []).append(z)
 
-    def get_majors(self) -> List[int]:
+    def get_majors(self) -> list[int]:
         return list(self.version_trie.keys())
 
-    def get_minors(self, major: int) -> List[int]:
+    def get_minors(self, major: int) -> list[int]:
         return list(self.version_trie.get(major, {}).keys())
 
-    def get_micros(self, major: int, minor: int) -> List[int]:
+    def get_micros(self, major: int, minor: int) -> list[int]:
         return self.version_trie.get(major, {}).get(minor, [])
 
 
-def main():
+def main() -> None:
     with open(DATA_V0) as fp:
         data_v0 = json.load(fp)
     with open(SCHEMA_V0) as fp:
@@ -43,8 +46,8 @@ def main():
         schema = json.load(fp)
 
     # Check that data files conform to schemata
-    validate(data, schema, format_checker=draft7_format_checker)
-    validate(data_v0, schema_v0, format_checker=draft7_format_checker)
+    validate(data, schema, format_checker=Draft7Validator.FORMAT_CHECKER)
+    validate(data_v0, schema_v0, format_checker=Draft7Validator.FORMAT_CHECKER)
 
     ### TODO: Show details when this fails (Use deepdiff?)
     assert downgrade(data) == data_v0, "CPython data differs between databases"

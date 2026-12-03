@@ -1,10 +1,13 @@
-#!/usr/bin/env python3
-__python_requires__ = "~= 3.7"
-__requires__ = ["click >= 7.0", "packaging"]
+#!/usr/bin/env -S pipx run
+# /// script
+# requires-python = ">= 3.10"
+# dependencies = ["click >= 7.0", "packaging"]
+# ///
+from __future__ import annotations
 from datetime import date, datetime, timezone
 import json
 import re
-from typing import Any, Dict
+from typing import Any
 import click
 from packaging.version import Version
 
@@ -109,8 +112,9 @@ def set_version_datum(data, path, version, datum):
     d[path[-1]] = sort_version_dict({**d[path[-1]], version: datum})
 
 
-def sort_version_dict(vdict: Dict[str, Any]) -> Dict[str, Any]:
+def sort_version_dict(vdict: dict[str, Any]) -> dict[str, Any]:
     return {v: vdict[v] for v in sorted(vdict, key=Version)}
+
 
 def nowstamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
